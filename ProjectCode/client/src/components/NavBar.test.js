@@ -322,3 +322,49 @@ describe('mobile drawer', () => {
     await waitFor(() => expect(screen.queryByText('主页')).not.toBeInTheDocument());
   });
 });
+
+describe('English routes (/en/*)', () => {
+  test('desktop navigation is English-only, including Join and the shop dialog', () => {
+    const { container } = renderNavBar('/en/sponsors');
+    navLinks.forEach((link) => {
+      expect(screen.getByRole('link', { name: link.en })).toHaveAttribute('href', link.path);
+      expect(screen.queryByText(link.cn)).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole('link', { name: 'Join' })).toHaveAttribute('href', '/join');
+    fireEvent.click(screen.getByTestId('ShoppingBagIcon').closest('button'));
+    expect(screen.getByText('How would you like to start?')).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/[\u3400-\u9fff]/);
+    expect(container).toBeTruthy();
+  });
+
+  test('mobile drawer is English-only', () => {
+    setViewportWidth(800);
+    renderNavBar('/en/sponsors');
+    fireEvent.click(screen.getByLabelText('Open navigation menu'));
+    navLinks.forEach((link) => {
+      expect(screen.getByText(link.en)).toBeInTheDocument();
+      expect(screen.queryByText(link.cn)).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('Join NewBee')).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/[\u3400-\u9fff]/);
+  });
+
+  test('bilingual labels remain on non-English routes', () => {
+    renderNavBar('/sponsors');
+    navLinks.forEach((link) => {
+      expect(screen.getByText(link.cn)).toBeInTheDocument();
+    });
+  });
+
+  test('hides the admin controls on English routes even for admins', () => {
+    useAdmin.mockReturnValue({
+      isAdmin: true,
+      adminModeEnabled: true,
+      toggleAdminMode: jest.fn(),
+      memberData: { status: 'admin' },
+    });
+    renderNavBar('/en/sponsors');
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Admin/ })).not.toBeInTheDocument();
+  });
+});
