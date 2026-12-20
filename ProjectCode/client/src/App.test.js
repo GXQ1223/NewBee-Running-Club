@@ -64,7 +64,7 @@ jest.mock('./pages/LoginPage', () => ({ __esModule: true, default: () => 'stub-l
 jest.mock('./pages/ProfilePage', () => ({ __esModule: true, default: () => 'stub-profile-page' }));
 jest.mock('./pages/RecordsPage', () => ({ __esModule: true, default: () => 'stub-records-page' }));
 jest.mock('./pages/RegisterPage', () => ({ __esModule: true, default: () => 'stub-register-page' }));
-jest.mock('./pages/SponsorsPage', () => ({ __esModule: true, default: () => 'stub-sponsors-page' }));
+jest.mock('./pages/SponsorsPage', () => ({ __esModule: true, default: ({ language }) => (language === 'en' ? 'stub-english-sponsors-page' : 'stub-sponsors-page') }));
 jest.mock('./pages/TrainingPage', () => ({ __esModule: true, default: () => 'stub-training-page' }));
 
 const renderAt = (path) => {
@@ -132,6 +132,7 @@ describe('App shell', () => {
     ['/records', 'stub-records-page'],
     ['/join', 'stub-join-page'],
     ['/sponsors', 'stub-sponsors-page'],
+    ['/en/sponsors', 'stub-english-sponsors-page'],
     ['/login', 'stub-login-page'],
     ['/register', 'stub-register-page'],
     ['/profile', 'stub-profile-page'],

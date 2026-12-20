@@ -86,7 +86,8 @@ describe('history and committee sections', () => {
     renderPage();
     expect(screen.getByText("NewBee's History")).toBeInTheDocument();
     expect(screen.getByText('新蜂历史')).toBeInTheDocument();
-    expect(screen.getByText(/NewBee Running Club was founded in 2016/)).toBeInTheDocument();
+    expect(screen.getByText(/NewBee Running Club was founded in 2016 by Chinese runners in New York, including Junxiao Yi and Patrick, and is open to everyone/)).toBeInTheDocument();
+    expect(screen.queryByText(/community for Chinese runners/)).not.toBeInTheDocument();
     expect(screen.getByAltText('NewBee History 1')).toBeInTheDocument();
     expect(screen.getByAltText('NewBee History 2')).toBeInTheDocument();
     expect(screen.getByAltText('NewBee History 3')).toBeInTheDocument();

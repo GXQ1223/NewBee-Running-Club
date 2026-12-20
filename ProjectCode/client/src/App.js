@@ -78,6 +78,7 @@ export default function App() {
                   <Route path="/records" element={<RecordsPage />} />
                   <Route path="/join" element={<JoinPage />} />
                   <Route path="/sponsors" element={<SponsorsPage />} />
+                  <Route path="/en/sponsors" element={<SponsorsPage language="en" />} />
                   {/* Auth Routes */}
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
