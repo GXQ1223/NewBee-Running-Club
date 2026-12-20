@@ -43,6 +43,30 @@ export default function App() {
         <AdminProvider>
           <SocialLinksProvider>
           <BrowserRouter>
+          {/* Skip link: first focusable element; visually hidden until focused */}
+          <Box
+            component="a"
+            href="#main-content"
+            sx={{
+              position: 'fixed',
+              top: 8,
+              left: 8,
+              zIndex: 2000,
+              px: 2,
+              py: 1,
+              borderRadius: 1,
+              backgroundColor: '#FFA500',
+              color: '#000000',
+              fontWeight: 600,
+              textDecoration: 'none',
+              transform: 'translateY(-300%)',
+              '&:focus': {
+                transform: 'translateY(0)',
+              },
+            }}
+          >
+            Skip to main content / 跳到主要内容
+          </Box>
           <Box
             sx={{
               display: 'flex',
@@ -56,9 +80,12 @@ export default function App() {
             {/* Main content area */}
             <Box
               component="main"
+              id="main-content"
+              tabIndex={-1}
               sx={{
                 flex: '1 0 auto',
                 mb: 4,
+                '&:focus': { outline: 'none' },
               }}
             >
               <Suspense fallback={
