@@ -20,6 +20,8 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import EditIcon from '@mui/icons-material/Edit';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import CropIcon from '@mui/icons-material/Crop';
+import PauseIcon from '@mui/icons-material/Pause';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Snackbar, Alert } from '@mui/material';
@@ -49,6 +51,7 @@ import ImagePositionEditor from '../components/ImagePositionEditor';
 import { updateEvent, getEventsByStatus } from '../api';
 import { ORANGE, ORANGE_BG, LINE, MUTED } from '../theme/tokens';
 import { parseBubbleDate as parseEventDate } from '../helpers/eventDate';
+import { useAutoRotation } from '../hooks/useAutoRotation';
 
 // Fallback carousel images if API fails
 const fallbackCarouselImages = [
@@ -86,7 +89,6 @@ const fallbackSections = [
 // Sortable Section Card — featured grid card with title overlaid on the image.
 // The first two sections render as large (span-2) cards.
 function SortableSection({ section, isBig, adminModeEnabled, onEdit, onPositionEdit, upcomingEvents }) {
-  const [isHovered, setIsHovered] = useState(false);
   const [eventImageIndex, setEventImageIndex] = useState(0);
 
   // For Event Registration section: cycle through upcoming event images
@@ -94,14 +96,10 @@ function SortableSection({ section, isBig, adminModeEnabled, onEdit, onPositionE
   const eventsWithImages = isEventRegistration
     ? (upcomingEvents || []).filter(ev => ev.image_url || ev.poster_url)
     : [];
-
-  useEffect(() => {
-    if (eventsWithImages.length <= 1) return;
-    const interval = setInterval(() => {
-      setEventImageIndex(prev => (prev + 1) % eventsWithImages.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [eventsWithImages.length]);
+  const { isHovered, rotationHandlers } = useAutoRotation({
+    itemCount: eventsWithImages.length,
+    setIndex: setEventImageIndex,
+  });
 
   const {
     attributes,
@@ -122,8 +120,7 @@ function SortableSection({ section, isBig, adminModeEnabled, onEdit, onPositionE
     <Box
       ref={setNodeRef}
       style={style}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      {...rotationHandlers}
       component="a"
       href={isEventRegistration && eventsWithImages.length > 0
         ? `/calendar?event=${eventsWithImages[eventImageIndex].id}`
@@ -342,7 +339,7 @@ export default function HomePage() {
   const { currentUser } = useAuth();
   const { adminModeEnabled } = useAdmin();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
+  const [isCarouselPaused, setIsCarouselPaused] = useState(false);
   const [carouselImages, setCarouselImages] = useState([]);
   const [sections, setSections] = useState([]);
   const [carouselLoading, setCarouselLoading] = useState(true);
@@ -371,6 +368,11 @@ export default function HomePage() {
   const [pastEventsChecked, setPastEventsChecked] = useState(false);
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'error' });
   const navigate = useNavigate();
+  const { isHovered, rotationHandlers: carouselRotationHandlers } = useAutoRotation({
+    itemCount: carouselImages.length,
+    setIndex: setCurrentImageIndex,
+    manuallyPaused: isCarouselPaused,
+  });
 
   // Drag and drop sensors
   const sensors = useSensors(
@@ -432,19 +434,6 @@ export default function HomePage() {
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventsLoaded, upcomingPanelEvents.length]);
-
-  // Auto-rotate carousel
-  useEffect(() => {
-    if (carouselImages.length === 0) return;
-
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prevIndex) =>
-        prevIndex === carouselImages.length - 1 ? 0 : prevIndex + 1
-      );
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [carouselImages.length]);
 
   const openBanner = (banner) => {
     if (!banner) return;
@@ -733,8 +722,7 @@ export default function HomePage() {
             {/* Carousel */}
             <Box
               onClick={handleBannerClick}
-              onMouseEnter={() => setIsHovered(true)}
-              onMouseLeave={() => setIsHovered(false)}
+              {...carouselRotationHandlers}
               sx={{
                 width: '100%',
                 height: { xs: '260px', sm: '350px', md: '440px' },
@@ -822,6 +810,34 @@ export default function HomePage() {
                 </Box>
               </Box>
 
+              {carouselImages.length > 1 && (
+                <IconButton
+                  size="small"
+                  aria-label={isCarouselPaused ? 'Play carousel / 播放轮播' : 'Pause carousel / 暂停轮播'}
+                  aria-pressed={isCarouselPaused}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsCarouselPaused((paused) => !paused);
+                  }}
+                  sx={{
+                    position: 'absolute',
+                    top: 8,
+                    left: 8,
+                    zIndex: 3,
+                    color: 'white',
+                    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+                    '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.65)' },
+                    '&.Mui-focusVisible': {
+                      outline: '2px solid white',
+                      outlineOffset: 2,
+                    },
+                  }}
+                >
+                  {isCarouselPaused ? <PlayArrowIcon fontSize="small" /> : <PauseIcon fontSize="small" />}
+                </IconButton>
+              )}
+
               {/* Carousel Indicators */}
               <Box
                 sx={{
@@ -834,27 +850,41 @@ export default function HomePage() {
                   zIndex: 2,
                 }}
               >
-                {carouselImages.map((_, index) => (
-                  <Box
-                    key={index}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setCurrentImageIndex(index);
-                    }}
-                    sx={{
-                      width: { xs: 8, sm: 10 },
-                      height: { xs: 8, sm: 10 },
-                      borderRadius: '50%',
-                      backgroundColor: index === currentImageIndex ? ORANGE : 'rgba(255,255,255,0.5)',
-                      cursor: 'pointer',
-                      transition: 'background-color 0.3s ease, transform 0.2s ease',
-                      '&:hover': {
-                        transform: 'scale(1.2)',
-                        backgroundColor: index === currentImageIndex ? ORANGE : 'rgba(255,255,255,0.8)',
-                      },
-                    }}
-                  />
-                ))}
+                {carouselImages.map((image, index) => {
+                  const slideLabel = image.label_en || image.event_name || image.alt_text || `Slide ${index + 1}`;
+                  return (
+                    <Box
+                      key={image.id || index}
+                      component="button"
+                      type="button"
+                      aria-label={`Show slide ${index + 1} of ${carouselImages.length}: ${slideLabel}`}
+                      aria-current={index === currentImageIndex ? 'true' : undefined}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setCurrentImageIndex(index);
+                      }}
+                      sx={{
+                        width: { xs: 8, sm: 10 },
+                        height: { xs: 8, sm: 10 },
+                        p: 0,
+                        border: 0,
+                        borderRadius: '50%',
+                        backgroundColor: index === currentImageIndex ? ORANGE : 'rgba(255,255,255,0.5)',
+                        cursor: 'pointer',
+                        transition: 'background-color 0.3s ease, transform 0.2s ease',
+                        '&:hover': {
+                          transform: 'scale(1.2)',
+                          backgroundColor: index === currentImageIndex ? ORANGE : 'rgba(255,255,255,0.8)',
+                        },
+                        '&:focus-visible': {
+                          outline: '2px solid white',
+                          outlineOffset: 3,
+                        },
+                      }}
+                    />
+                  );
+                })}
               </Box>
 
               {/* Admin: crop button to open position editor dialog */}
