@@ -208,12 +208,11 @@ describe('hero banner and loading', () => {
     expect(hero.src).toContain('/master-image-1-1920.jpg');
   });
 
-  test('hero banner links to the Winter League site and names the ongoing event', async () => {
+  test('hero banner is a plain club banner with no Winter League link or badge', async () => {
     await renderHome();
-    const heroLink = screen.getByRole('link', { name: /冬季联赛/ });
-    expect(heroLink).toHaveAttribute('href', 'https://newbeeevent.org');
-    expect(heroLink).toHaveAttribute('target', '_blank');
-    expect(screen.getByText(/新蜂冬季联赛进行中/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'NewBee Running Club' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /冬季联赛/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/新蜂冬季联赛进行中/)).not.toBeInTheDocument();
   });
 
   test('shows loading placeholders while the APIs are pending', () => {
