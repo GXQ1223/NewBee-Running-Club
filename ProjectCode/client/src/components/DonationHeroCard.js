@@ -15,7 +15,8 @@ const ZELLE_EMAIL = 'newbeerunningclub@gmail.com';
 const VENMO_HANDLE = '@NewBee-Running';
 const VENMO_URL = 'https://venmo.com/u/NewBee-Running';
 
-function CopyButton({ text }) {
+function CopyButton({ text, language }) {
+  const isEnglish = language === 'en';
   const [copied, setCopied] = useState(false);
   const timerRef = useRef(null);
 
@@ -50,7 +51,7 @@ function CopyButton({ text }) {
         '&:hover': { backgroundColor: copied ? GREEN : ORANGE_DARK, boxShadow: 'none' }
       }}
     >
-      {copied ? '✓ Copied 已复制' : 'Copy 复制'}
+      {copied ? (isEnglish ? '✓ Copied' : '✓ Copied 已复制') : (isEnglish ? 'Copy' : 'Copy 复制')}
     </Button>
   );
 }
@@ -66,7 +67,7 @@ function MethodBadge({ color, label }) {
   );
 }
 
-function Handle({ text }) {
+function Handle({ text, language }) {
   return (
     <Box
       sx={{
@@ -84,12 +85,13 @@ function Handle({ text }) {
       <Typography sx={{ fontSize: '0.84375rem', fontWeight: 600, color: INK, wordBreak: 'break-all' }}>
         {text}
       </Typography>
-      <CopyButton text={text} />
+      <CopyButton text={text} language={language} />
     </Box>
   );
 }
 
-export default function DonationHeroCard() {
+export default function DonationHeroCard({ language } = {}) {
+  const isEnglish = language === 'en';
   return (
     <Box
       sx={{
@@ -103,13 +105,18 @@ export default function DonationHeroCard() {
       {/* Header */}
       <Box sx={{ background: 'linear-gradient(135deg, #FFF6E8, #fff)', px: { xs: 2, sm: 3.5 }, pt: 2, pb: 1.75, textAlign: 'center' }}>
         <Typography sx={{ fontSize: '1.375rem', fontWeight: 700, color: INK }}>
-          ❤️ Support NewBee{' '}
-          <Typography component="span" sx={{ fontSize: 'inherit', fontWeight: 'inherit', color: ORANGE_DARK }}>
-            支持新蜂跑团
-          </Typography>
+          ❤️ Support NewBee
+          {!isEnglish && (
+            <>
+              {' '}
+              <Typography component="span" sx={{ fontSize: 'inherit', fontWeight: 'inherit', color: ORANGE_DARK }}>
+                支持新蜂跑团
+              </Typography>
+            </>
+          )}
         </Typography>
         <Typography sx={{ fontSize: '0.8125rem', color: MUTED, mt: 0.75, lineHeight: 1.6 }}>
-          Every gift—large or small—funds our races, events, and community. 每一份捐赠都将用于赛事与社区活动。
+          {isEnglish ? 'Every gift—large or small—funds our races, events, and community.' : 'Every gift—large or small—funds our races, events, and community. 每一份捐赠都将用于赛事与社区活动。'}
         </Typography>
       </Box>
 
@@ -125,7 +132,7 @@ export default function DonationHeroCard() {
           <Box
             component="img"
             src="/images/zelle-qr.png"
-            alt="Zelle QR code for NewBee Running Inc."
+            alt={isEnglish ? 'Zelle QR code for NewBee Running Club' : 'Zelle QR code for NewBee Running Inc.'}
             sx={{
               width: 132,
               height: 132,
@@ -139,11 +146,11 @@ export default function DonationHeroCard() {
           <Box sx={{ flex: 1 }}>
             <MethodBadge color={ZELLE} label="Zelle" />
             <Typography sx={{ fontSize: '0.71875rem', color: MUTED, lineHeight: 1.7 }}>
-              Scan in your banking app, or send to: 银行 App 内扫码，或转给：
+              {isEnglish ? 'Scan in your banking app, or send to:' : 'Scan in your banking app, or send to: 银行 App 内扫码，或转给：'}
             </Typography>
-            <Handle text={ZELLE_EMAIL} />
+            <Handle text={ZELLE_EMAIL} language={language} />
             <Typography sx={{ fontSize: '0.71875rem', color: MUTED, lineHeight: 1.7 }}>
-              Memo 备注: <b>Donation + your name 捐款+姓名</b> — helps us thank you! 方便我们致谢
+              {isEnglish ? <>Memo: <b>Donation + your name</b> — helps us thank you!</> : <>Memo 备注: <b>Donation + your name 捐款+姓名</b> — helps us thank you! 方便我们致谢</>}
             </Typography>
           </Box>
         </Box>
@@ -174,9 +181,9 @@ export default function DonationHeroCard() {
           <Box sx={{ flex: 1 }}>
             <MethodBadge color={VENMO} label="Venmo" />
             <Typography sx={{ fontSize: '0.71875rem', color: MUTED, lineHeight: 1.7 }}>
-              Scan, or send to 扫码，或转给：
+              {isEnglish ? 'Scan, or send to:' : 'Scan, or send to 扫码，或转给：'}
             </Typography>
-            <Handle text={VENMO_HANDLE} />
+            <Handle text={VENMO_HANDLE} language={language} />
             <Button
               component="a"
               href={VENMO_URL}
@@ -195,7 +202,7 @@ export default function DonationHeroCard() {
                 '&:hover': { backgroundColor: VENMO, color: 'white' }
               }}
             >
-              Open in Venmo 打开 Venmo →
+              {isEnglish ? 'Open in Venmo →' : 'Open in Venmo 打开 Venmo →'}
             </Button>
           </Box>
         </Box>
@@ -204,9 +211,9 @@ export default function DonationHeroCard() {
       {/* Footer */}
       <Box sx={{ backgroundColor: '#FDFBF7', borderTop: `1px solid ${LINE}`, px: { xs: 2, sm: 3.5 }, py: 1.25, textAlign: 'center' }}>
         <Typography sx={{ fontSize: '0.71875rem', color: MUTED }}>
-          作为纽约注册的非营利组织，新蜂跑团将于年底统一向所有捐赠者发送 Donation Acknowledgement
-          Letter。如果你希望提前收到，请在备注说明，也欢迎随时通过 newbeerunningclub@gmail.com
-          与我们联系，我们将很乐意为您提前准备。
+          {isEnglish
+            ? 'Donation acknowledgement letters are sent at year-end. If you would like yours earlier, please contact us at newbeerunningclub@gmail.com.'
+            : '作为纽约注册的非营利组织，新蜂跑团将于年底统一向所有捐赠者发送 Donation Acknowledgement Letter。如果你希望提前收到，请在备注说明，也欢迎随时通过 newbeerunningclub@gmail.com 与我们联系，我们将很乐意为您提前准备。'}
         </Typography>
       </Box>
     </Box>

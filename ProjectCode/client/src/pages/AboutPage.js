@@ -372,7 +372,7 @@ export default function AboutPage() {
             }}
           >
             NewBee Running Club
-             - NewBee Running Club was founded in 2016 by Junxiao Yi, Patrick, and others with the mission to create a community for Chinese runners in New York to run together and build friendships. Over time, the club has grown and evolved, attracting more and more running enthusiasts.
+             - NewBee Running Club was founded in 2016 by Chinese runners in New York, including Junxiao Yi and Patrick, and is open to everyone. Its mission is to bring runners together to run and build friendships. Over time, the club has grown and evolved, attracting more and more running enthusiasts.
             Today, the NewBee Running Club is one of the most competitive clubs in the NYRR (New York Road Runners) league, ranking in the A group (top 12) out of over 300 clubs. The club has also expanded significantly, with over 600 members, and more than 150 registered with NYRR. We are committed to providing professional training and support, encouraging each runner to challenge themselves and reach new limits.
           </Typography>
         </Box>

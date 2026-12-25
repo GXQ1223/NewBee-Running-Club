@@ -1068,16 +1068,6 @@ const ProfilePage = () => {
         )}
       </Paper>
 
-      {/* My Progress — race analytics (PB progression, pace timeline, year tiles, club distribution) */}
-      <Paper elevation={0} sx={{ ...panelSx, p: 3 }}>
-        <SectionHeader
-          icon={<TimerIcon sx={{ color: ORANGE }} />}
-          en="My Progress"
-          cn="数据分析"
-        />
-        <RaceAnalytics results={raceData.results} memberName={memberData?.display_name} />
-      </Paper>
-
       {/* Edit Profile Dialog */}
       <Dialog open={editDialogOpen} onClose={handleCloseEditDialog} maxWidth="md" fullWidth>
         <DialogTitle>

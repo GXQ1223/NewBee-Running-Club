@@ -1,6 +1,7 @@
 fastapi
+starlette>=1.11.2
 uvicorn
-sqlalchemy
+sqlalchemy>=2.1.10
 pymysql
 cryptography
 pydantic
@@ -14,7 +15,7 @@ certifi>=2026.10.19
 urllib3>=2.8.0
 aiosmtplib
 email-validator
-python-multipart
+python-multipart>=0.0.35
 apscheduler
 python-dateutil
 boto3>=1.28.0
