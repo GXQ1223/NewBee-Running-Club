@@ -4,6 +4,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import InfoIcon from '@mui/icons-material/Info';
 import { useEffect, useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { useAdmin, useAuth } from '../context';
 import { useAutoFillOnTab } from '../hooks';
 import DonationLedger from '../components/DonationLedger';
@@ -20,8 +21,12 @@ const LINE = '#EEE7DC';
 const INK = '#212121';
 const MUTED = '#757575';
 
-export default function SponsorsPage() {
+export default function SponsorsPage({ language } = {}) {
+  const isEnglish = language === 'en';
   const { adminModeEnabled } = useAdmin();
+  // The English page is a stable public link for outside reviewers, so it
+  // stays read-only and uses public donor data even when admin mode is on.
+  const showAdmin = adminModeEnabled && !isEnglish;
   const { currentUser } = useAuth();
   const firebaseUid = currentUser?.uid;
   const [individualDonors, setIndividualDonors] = useState([]);
@@ -69,7 +74,7 @@ export default function SponsorsPage() {
     setLoading(true);
     setError('');
     try {
-      if (adminModeEnabled) {
+      if (showAdmin) {
         // Admin users get full donor data
         const data = await getAllDonors();
         setIndividualDonors(data.individual_donors || []);
@@ -82,7 +87,7 @@ export default function SponsorsPage() {
       }
     } catch (err) {
       console.error('Error fetching donors:', err);
-      setError('Failed to load donors. Please try again. / 加载捐赠者失败，请重试。');
+      setError(isEnglish ? 'Failed to load donors. Please try again.' : 'Failed to load donors. Please try again. / 加载捐赠者失败，请重试。');
     } finally {
       setLoading(false);
     }
@@ -90,18 +95,18 @@ export default function SponsorsPage() {
 
   useEffect(() => {
     fetchDonors();
-    if (adminModeEnabled) {
+    if (showAdmin) {
       getHideAmounts().then(data => setHideAmounts(data.hide_amounts)).catch(err => console.error('Error fetching hide amounts:', err));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [adminModeEnabled]);
+  }, [showAdmin]);
 
   // Leave the admin-only ledger tab if admin mode is turned off
   useEffect(() => {
-    if (!adminModeEnabled && selectedTab === 2) {
+    if (!showAdmin && selectedTab === 2) {
       setSelectedTab(0);
     }
-  }, [adminModeEnabled, selectedTab]);
+  }, [showAdmin, selectedTab]);
 
   const handleToggleHideAmounts = async () => {
     try {
@@ -241,7 +246,7 @@ export default function SponsorsPage() {
       return (
         <Box sx={{ textAlign: 'center', py: 4 }}>
           <Typography color="text.secondary">
-            No donors yet. / 暂无捐赠者。
+            {isEnglish ? 'No donors yet.' : 'No donors yet. / 暂无捐赠者。'}
           </Typography>
         </Box>
       );
@@ -271,9 +276,9 @@ export default function SponsorsPage() {
               <CardContent sx={{ flexGrow: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                   <Typography variant="h6" component="div" noWrap sx={{ fontWeight: 600, color: INK, fontSize: '1.05rem', flex: 1, minWidth: 0 }}>
-                    {donor.hide_name ? 'Anonymous Donor / 匿名捐赠者' : donor.name}
+                    {donor.hide_name ? (isEnglish ? 'Anonymous Donor' : 'Anonymous Donor / 匿名捐赠者') : donor.name}
                   </Typography>
-                  {adminModeEnabled && (
+                  {showAdmin && (
                     <Box sx={{ display: 'flex', gap: 0.5, flexShrink: 0 }}>
                       <Tooltip title="Edit / 编辑">
                         <IconButton size="small" onClick={() => handleEditDonor(donor)}>
@@ -297,16 +302,16 @@ export default function SponsorsPage() {
                 </Box>
 
                 {/* Show amount only in admin mode */}
-                {adminModeEnabled && (
+                {showAdmin && (
                   <Typography variant="h5" sx={{ color: ORANGE, fontWeight: 700, mb: 1 }}>
                     {donor.amount ? formatAmount(donor.amount) : formatAmount(0)}
                   </Typography>
                 )}
 
                 {/* Show "Thank you!" message for individual donors when amount is hidden */}
-                {!donor.amount && !adminModeEnabled && donor.donor_type === 'individual' && (
+                {!donor.amount && !showAdmin && donor.donor_type === 'individual' && (
                   <Typography variant="body2" sx={{ color: ORANGE, fontWeight: 500, mb: 1 }}>
-                    Thank you for your support! / 感谢您的支持！
+                    {isEnglish ? 'Thank you for your support!' : 'Thank you for your support! / 感谢您的支持！'}
                   </Typography>
                 )}
 
@@ -317,7 +322,7 @@ export default function SponsorsPage() {
                   </Typography>
                 )}
                 {/* Admin still sees a hidden message, struck through */}
-                {adminModeEnabled && donor.message && !donor.hide_name && donor.hide_message && (
+                {showAdmin && donor.message && !donor.hide_name && donor.hide_message && (
                   <Typography variant="body2" noWrap sx={{ mt: 1, fontStyle: 'italic', color: '#bbb', textDecoration: 'line-through' }}>
                     "{donor.message}"
                   </Typography>
@@ -344,7 +349,7 @@ export default function SponsorsPage() {
       )}
 
       {/* Admin Mode Alert */}
-      {adminModeEnabled && (
+      {showAdmin && (
         <Container maxWidth="xl" sx={{ px: 2, mt: 2 }}>
           <Alert severity="info" icon={<InfoIcon />}>
             Admin mode enabled. You can add, edit, and delete donors. / 管理员模式已开启，您可以添加、编辑和删除捐赠者。
@@ -352,9 +357,74 @@ export default function SponsorsPage() {
         </Container>
       )}
 
+      {/* Language switch */}
+      <Container maxWidth="xl" sx={{ px: { xs: 1, sm: 2 }, mt: 2 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <Button
+            component={RouterLink}
+            to={isEnglish ? '/sponsors' : '/en/sponsors'}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 700,
+              borderRadius: '99px',
+              px: 2.5,
+              boxShadow: 'none',
+              border: `1.5px solid ${ORANGE}`,
+              color: ORANGE_DARK,
+              '&:hover': { backgroundColor: ORANGE, color: 'white', boxShadow: 'none' }
+            }}
+          >
+            {isEnglish ? '中文 / Bilingual' : 'English'}
+          </Button>
+        </Box>
+      </Container>
+
+      {isEnglish && (
+        <Container maxWidth="xl" sx={{ px: { xs: 1, sm: 2 }, mt: 2 }}>
+          <Box
+            component="section"
+            id="open-to-all"
+            sx={{
+              backgroundColor: ORANGE_BG,
+              border: `1px solid ${LINE}`,
+              borderRadius: '16px',
+              px: { xs: 2.5, sm: 4 },
+              py: { xs: 3, sm: 4 }
+            }}
+          >
+            <Typography component="h1" sx={{ fontSize: { xs: '1.625rem', sm: '2rem' }, fontWeight: 700, color: INK, mb: 1.5 }}>
+              Open to everyone
+            </Typography>
+            <Typography sx={{ fontSize: '1rem', lineHeight: 1.7, color: INK, maxWidth: 860 }}>
+              NewBee Running Club was founded in 2016 by Chinese runners in New York and is open to everyone. Our public group runs welcome runners of all backgrounds, languages, and experience levels.
+            </Typography>
+            <Typography sx={{ fontSize: '1rem', lineHeight: 1.7, color: INK, maxWidth: 860, mt: 1.5 }}>
+              You do not need to be a club member to join a public group run. See our calendar for upcoming runs, or learn how to join NewBee.
+            </Typography>
+            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mt: 2.5 }}>
+              <Button
+                component={RouterLink}
+                to="/calendar"
+                variant="contained"
+                sx={{ backgroundColor: ORANGE, color: 'white', textTransform: 'none', fontWeight: 700, borderRadius: '99px', px: 2.5, boxShadow: 'none', '&:hover': { backgroundColor: ORANGE_DARK, boxShadow: 'none' } }}
+              >
+                View calendar
+              </Button>
+              <Button
+                component={RouterLink}
+                to="/join"
+                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '99px', px: 2.5, boxShadow: 'none', border: `1.5px solid ${ORANGE}`, color: ORANGE_DARK, '&:hover': { backgroundColor: ORANGE, color: 'white', boxShadow: 'none' } }}
+              >
+                Join NewBee
+              </Button>
+            </Box>
+          </Box>
+        </Container>
+      )}
+
       {/* Hero Donation Card — the page banner */}
       <Container maxWidth="xl" sx={{ px: { xs: 1, sm: 2 }, mt: 3 }}>
-        <DonationHeroCard />
+        <DonationHeroCard language={language} />
       </Container>
 
       {/* Donors Header */}
@@ -363,12 +433,14 @@ export default function SponsorsPage() {
           <Typography sx={{ fontSize: '1.25rem', fontWeight: 700, color: INK }}>
             Our Donors
           </Typography>
-          <Typography sx={{ fontSize: '0.875rem', color: MUTED }}>
-            我们的捐赠者
-          </Typography>
+          {!isEnglish && (
+            <Typography sx={{ fontSize: '0.875rem', color: MUTED }}>
+              我们的捐赠者
+            </Typography>
+          )}
         </Box>
 
-        {adminModeEnabled && (
+        {showAdmin && (
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mb: 3 }}>
             <Button
               variant={hideAmounts ? 'contained' : 'outlined'}
@@ -416,7 +488,7 @@ export default function SponsorsPage() {
           </Box>
         )}
 
-        {!adminModeEnabled && <Box sx={{ mb: 1 }} />}
+        {!showAdmin && <Box sx={{ mb: 1 }} />}
       </Container>
 
       {/* Donors Tabs Section */}
@@ -429,7 +501,7 @@ export default function SponsorsPage() {
           '& .MuiTab-root': {
             minHeight: 'unset',
             padding: { xs: '10px 0', sm: '12px 0' },
-            width: adminModeEnabled ? '33.33%' : '50%',
+            width: showAdmin ? '33.33%' : '50%',
             textTransform: 'none',
             color: MUTED,
             '&.Mui-selected': {
@@ -452,9 +524,11 @@ export default function SponsorsPage() {
                   <Typography sx={{ fontSize: { xs: '0.9375rem', sm: '1.05rem' }, fontWeight: 700 }}>
                     Individual Donors
                   </Typography>
-                  <Typography sx={{ fontSize: { xs: '0.75rem', sm: '0.8125rem' }, color: MUTED }}>
-                    个人捐赠者
-                  </Typography>
+                  {!isEnglish && (
+                    <Typography sx={{ fontSize: { xs: '0.75rem', sm: '0.8125rem' }, color: MUTED }}>
+                      个人捐赠者
+                    </Typography>
+                  )}
                 </Box>
               }
             />
@@ -464,13 +538,15 @@ export default function SponsorsPage() {
                   <Typography sx={{ fontSize: { xs: '0.9375rem', sm: '1.05rem' }, fontWeight: 700 }}>
                     Enterprise Donors
                   </Typography>
-                  <Typography sx={{ fontSize: { xs: '0.75rem', sm: '0.8125rem' }, color: MUTED }}>
-                    企业捐赠者
-                  </Typography>
+                  {!isEnglish && (
+                    <Typography sx={{ fontSize: { xs: '0.75rem', sm: '0.8125rem' }, color: MUTED }}>
+                      企业捐赠者
+                    </Typography>
+                  )}
                 </Box>
               }
             />
-            {adminModeEnabled && (
+            {showAdmin && (
               <Tab
                 label={
                   <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 0.75, flexWrap: 'wrap' }}>
@@ -503,13 +579,15 @@ export default function SponsorsPage() {
         </Box>
 
         {/* Admin Donation Ledger Tab Panel */}
-        {adminModeEnabled && (
+        {showAdmin && (
           <Box sx={{ display: selectedTab === 2 ? 'block' : 'none', mt: 3 }}>
             <DonationLedger onLedgerChange={fetchDonors} />
           </Box>
         )}
       </Container>
 
+      {!isEnglish && (
+        <>
       {/* Edit/Add Donor Dialog */}
       <Dialog open={editDialogOpen} onClose={handleCloseEditDialog} maxWidth="sm" fullWidth>
         <DialogTitle>
@@ -645,6 +723,8 @@ export default function SponsorsPage() {
           </Button>
         </DialogActions>
       </Dialog>
+        </>
+      )}
     </Box>
   );
 }
