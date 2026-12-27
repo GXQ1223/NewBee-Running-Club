@@ -271,7 +271,7 @@ const GalleryPage = () => {
         <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>
           {error}
         </Alert>
-        <IconButton onClick={() => navigate(-1)}>
+        <IconButton onClick={() => navigate(-1)} aria-label="Go back / 返回">
           <ArrowBackIcon />
         </IconButton>
       </Container>
@@ -298,6 +298,7 @@ const GalleryPage = () => {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
           <IconButton
             onClick={() => navigate(-1)}
+            aria-label="Go back / 返回"
             sx={{
               ml: -1,
               color: MUTED,
@@ -420,6 +421,7 @@ const GalleryPage = () => {
                   {/* Like button overlay - top right */}
                   <IconButton
                     size="small"
+                    aria-label={image.user_liked ? `Unlike / 取消点赞 — ${image.caption || `Photo ${index + 1}`}` : `Like / 点赞 — ${image.caption || `Photo ${index + 1}`}`}
                     onClick={(e) => handleLike(e, image.id)}
                     sx={{
                       position: 'absolute',
@@ -441,6 +443,7 @@ const GalleryPage = () => {
                   {canDelete(image) && (
                     <IconButton
                       size="small"
+                      aria-label={`Delete / 删除 — ${image.caption || `Photo ${index + 1}`}`}
                       onClick={(e) => handleDeleteClick(e, image.id)}
                       sx={{
                         position: 'absolute',
@@ -459,6 +462,7 @@ const GalleryPage = () => {
                   {currentUser && !canDelete(image) && !image.user_requested_deletion && (
                     <IconButton
                       size="small"
+                      aria-label={`Report / 举报 — ${image.caption || `Photo ${index + 1}`}`}
                       onClick={(e) => handleRequestDeleteClick(e, image)}
                       sx={{
                         position: 'absolute',

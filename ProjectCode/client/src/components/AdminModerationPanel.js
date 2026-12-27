@@ -77,7 +77,10 @@ export default function AdminModerationPanel({ eventId, settings, onSettingsUpda
             Admin Controls
           </Typography>
         </Box>
-        <IconButton size="small">
+        <IconButton
+          size="small"
+          aria-label={expanded ? 'Collapse admin controls / 收起管理控制' : 'Expand admin controls / 展开管理控制'}
+        >
           {expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
         </IconButton>
       </Box>

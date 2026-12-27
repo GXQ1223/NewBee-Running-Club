@@ -240,13 +240,13 @@ export default function EventDetailModal({ event, onClose, onEventUpdate }) {
                 <Box sx={{ display: 'flex', gap: 0.5 }}>
                   {adminModeEnabled && event.id && (
                     <Tooltip title="Edit event / 编辑活动">
-                      <IconButton onClick={() => setComposerOpen(true)} sx={{ color: '#FFB84D' }}>
+                      <IconButton onClick={() => setComposerOpen(true)} aria-label={`Edit event / 编辑活动 — ${eventTitle}`} sx={{ color: '#FFB84D' }}>
                         <EditIcon />
                       </IconButton>
                     </Tooltip>
                   )}
                   <Tooltip title="Share / 分享">
-                    <IconButton onClick={handleShare} sx={{ color: '#FFB84D' }}>
+                    <IconButton onClick={handleShare} aria-label="Share / 分享" sx={{ color: '#FFB84D' }}>
                       <ShareIcon />
                     </IconButton>
                   </Tooltip>

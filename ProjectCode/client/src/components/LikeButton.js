@@ -69,6 +69,7 @@ export default function LikeButton({ eventId, initialCount = 0, initialLiked = f
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
       <IconButton
         onClick={handleToggleLike}
+        aria-label={liked ? 'Unlike / 取消点赞' : 'Like / 点赞'}
         disabled={loading || disabled}
         size="small"
         sx={{

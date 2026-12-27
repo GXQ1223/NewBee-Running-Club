@@ -1084,7 +1084,7 @@ export default function AdminPanelPage() {
                         </TableCell>
                         <TableCell align="right">
                           <Tooltip title="Edit Member">
-                            <IconButton size="small" onClick={() => handleEditMember(member)}>
+                            <IconButton size="small" aria-label={`Edit Member — ${member.display_name || member.username} / 编辑会员 — ${member.display_name || member.username}`} onClick={() => handleEditMember(member)}>
                               <EditIcon fontSize="small" />
                             </IconButton>
                           </Tooltip>
@@ -1152,6 +1152,7 @@ export default function AdminPanelPage() {
                           <Tooltip title="View Details & Verify">
                             <IconButton
                               size="small"
+                              aria-label={`View Details & Verify — ${activity.event_name} / 查看并核实 — ${activity.event_name}`}
                               onClick={() => handleViewActivityDetails(activity)}
                               color="primary"
                             >
@@ -1161,6 +1162,7 @@ export default function AdminPanelPage() {
                           <Tooltip title="Reject">
                             <IconButton
                               size="small"
+                              aria-label={`Reject — ${activity.event_name} / 拒绝 — ${activity.event_name}`}
                               onClick={() => handleVerifyActivity(activity.id, false, 'Activity not verified')}
                               disabled={actionLoading === `activity-${activity.id}`}
                             >
@@ -1287,12 +1289,12 @@ export default function AdminPanelPage() {
                     </TableCell>
                     <TableCell align="right">
                       <Tooltip title="Edit">
-                        <IconButton size="small" onClick={() => handleEventComposerOpen(event)}>
+                        <IconButton size="small" aria-label={`Edit — ${event.name} / 编辑 — ${event.name}`} onClick={() => handleEventComposerOpen(event)}>
                           <EditIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
                       <Tooltip title="Delete">
-                        <IconButton size="small" onClick={() => handleDeleteEvent(event.id, event.name)}>
+                        <IconButton size="small" aria-label={`Delete — ${event.name} / 删除 — ${event.name}`} onClick={() => handleDeleteEvent(event.id, event.name)}>
                           <DeleteIcon fontSize="small" color="error" />
                         </IconButton>
                       </Tooltip>
@@ -1368,12 +1370,12 @@ export default function AdminPanelPage() {
                     </TableCell>
                     <TableCell align="right">
                       <Tooltip title="Edit">
-                        <IconButton size="small" onClick={() => handleBannerDialogOpen(banner)}>
+                        <IconButton size="small" aria-label={`Edit — ${banner.label_en || `Banner #${banner.id}`} / 编辑 — ${banner.label_en || `Banner #${banner.id}`}`} onClick={() => handleBannerDialogOpen(banner)}>
                           <EditIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
                       <Tooltip title="Delete">
-                        <IconButton size="small" onClick={() => handleDeleteBanner(banner.id, banner.label_en)}>
+                        <IconButton size="small" aria-label={`Delete — ${banner.label_en || `Banner #${banner.id}`} / 删除 — ${banner.label_en || `Banner #${banner.id}`}`} onClick={() => handleDeleteBanner(banner.id, banner.label_en)}>
                           <DeleteIcon fontSize="small" color="error" />
                         </IconButton>
                       </Tooltip>
@@ -1474,12 +1476,12 @@ export default function AdminPanelPage() {
                     </TableCell>
                     <TableCell align="right">
                       <Tooltip title="Edit">
-                        <IconButton size="small" onClick={() => handleSectionDialogOpen(section)}>
+                        <IconButton size="small" aria-label={`Edit — ${section.title_en || `Section #${section.id}`} / 编辑 — ${section.title_en || `Section #${section.id}`}`} onClick={() => handleSectionDialogOpen(section)}>
                           <EditIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
                       <Tooltip title="Delete">
-                        <IconButton size="small" onClick={() => handleDeleteSection(section.id, section.title_en)}>
+                        <IconButton size="small" aria-label={`Delete — ${section.title_en || `Section #${section.id}`} / 删除 — ${section.title_en || `Section #${section.id}`}`} onClick={() => handleDeleteSection(section.id, section.title_en)}>
                           <DeleteIcon fontSize="small" color="error" />
                         </IconButton>
                       </Tooltip>
@@ -1846,6 +1848,7 @@ export default function AdminPanelPage() {
                           <IconButton
                             size="small"
                             color="primary"
+                            aria-label={`Approve & post to leaderboard — ${submission.member_name || `Member #${submission.member_id}`}, ${submission.race_name} / 批准并上榜 — ${submission.member_name || `Member #${submission.member_id}`}，${submission.race_name}`}
                             onClick={() => handleReviewSubmission(submission, true)}
                             disabled={actionLoading === `submission-${submission.id}`}
                           >
@@ -1858,6 +1861,7 @@ export default function AdminPanelPage() {
                         <Tooltip title="Reject with note">
                           <IconButton
                             size="small"
+                            aria-label={`Reject with note — ${submission.member_name || `Member #${submission.member_id}`}, ${submission.race_name} / 附注拒绝 — ${submission.member_name || `Member #${submission.member_id}`}，${submission.race_name}`}
                             onClick={() => { setRejectSubmissionDialog(submission); setRejectSubmissionNote(''); }}
                             disabled={actionLoading === `submission-${submission.id}`}
                           >
@@ -2381,7 +2385,7 @@ export default function AdminPanelPage() {
       <Dialog open={editMemberDialogOpen} onClose={() => setEditMemberDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>
           Edit Member / 编辑会员
-          <IconButton onClick={() => setEditMemberDialogOpen(false)} sx={{ position: 'absolute', right: 8, top: 8 }}>
+          <IconButton onClick={() => setEditMemberDialogOpen(false)} aria-label="Close / 关闭" sx={{ position: 'absolute', right: 8, top: 8 }}>
             <CloseIcon />
           </IconButton>
         </DialogTitle>

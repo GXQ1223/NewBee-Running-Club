@@ -613,6 +613,7 @@ const ProfilePage = () => {
                 badgeContent={
                   <IconButton
                     size="small"
+                    aria-label="Click to change photo / 点击更换头像"
                     onClick={handlePhotoClick}
                     disabled={uploadingPhoto}
                     sx={{
@@ -1074,6 +1075,7 @@ const ProfilePage = () => {
           Edit Profile / 编辑资料
           <IconButton
             onClick={handleCloseEditDialog}
+            aria-label="Close / 关闭"
             sx={{ position: 'absolute', right: 8, top: 8 }}
           >
             <CloseIcon />

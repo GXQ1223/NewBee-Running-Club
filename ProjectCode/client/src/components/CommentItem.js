@@ -194,6 +194,7 @@ export default function CommentItem({ comment, onUpdate, onDelete, onError }) {
         {(canDelete || canModerate) && (
           <IconButton
             size="small"
+            aria-label={`Comment options — ${comment.author_name} / 评论选项 — ${comment.author_name}`}
             onClick={handleMenuOpen}
             disabled={loading}
             sx={{ alignSelf: 'flex-start' }}

@@ -134,6 +134,7 @@ export default function ImagePositionEditor({ eventId, imageUrl, currentPosition
         <Tooltip title="Adjust image position / 调整图片位置">
           <IconButton
             size="small"
+            aria-label="Adjust image position / 调整图片位置"
             onClick={handleStartEdit}
             sx={{
               position: 'absolute',
@@ -163,6 +164,7 @@ export default function ImagePositionEditor({ eventId, imageUrl, currentPosition
           <Tooltip title="Save / 保存">
             <IconButton
               size="small"
+              aria-label="Save / 保存"
               onClick={handleSave}
               disabled={saving}
               sx={{
@@ -176,6 +178,7 @@ export default function ImagePositionEditor({ eventId, imageUrl, currentPosition
           <Tooltip title="Cancel / 取消">
             <IconButton
               size="small"
+              aria-label="Cancel / 取消"
               onClick={handleCancel}
               disabled={saving}
               sx={{

@@ -209,7 +209,7 @@ const GalleryLightbox = ({
             <Typography variant="body2" sx={{ color: 'white' }}>
               {currentIndex + 1} / {images.length}
             </Typography>
-            <IconButton onClick={onClose} sx={{ color: 'white' }}>
+            <IconButton onClick={onClose} aria-label="Close / 关闭" sx={{ color: 'white' }}>
               <CloseIcon />
             </IconButton>
           </Box>
@@ -229,6 +229,7 @@ const GalleryLightbox = ({
             {images.length > 1 && (
               <IconButton
                 onClick={handlePrevious}
+                aria-label="Previous photo / 上一张照片"
                 sx={{
                   position: 'absolute',
                   left: isMobile ? 8 : 24,
@@ -258,6 +259,7 @@ const GalleryLightbox = ({
             {images.length > 1 && (
               <IconButton
                 onClick={handleNext}
+                aria-label="Next photo / 下一张照片"
                 sx={{
                   position: 'absolute',
                   right: isMobile ? 8 : 24,
@@ -311,6 +313,7 @@ const GalleryLightbox = ({
               <Box sx={{ textAlign: 'center' }}>
                 <IconButton
                   onClick={handleLike}
+                  aria-label={currentImage.user_liked ? 'Unlike / 取消点赞' : 'Like / 点赞'}
                   disabled={liking}
                   sx={{ color: currentImage.user_liked ? 'error.main' : 'white' }}
                 >
@@ -329,7 +332,7 @@ const GalleryLightbox = ({
               <Box sx={{ textAlign: 'center' }}>
                 {currentUser ? (
                   <>
-                    <IconButton onClick={handleDownload} sx={{ color: 'white' }}>
+                    <IconButton onClick={handleDownload} aria-label="Download / 下载" sx={{ color: 'white' }}>
                       <DownloadIcon />
                     </IconButton>
                     <Typography variant="caption" sx={{ color: 'white', display: 'block' }}>
@@ -340,6 +343,7 @@ const GalleryLightbox = ({
                   <>
                     <IconButton
                       onClick={() => { onClose(); navigate('/register'); }}
+                      aria-label="Sign in to download / 登录后下载"
                       sx={{ color: 'grey.600' }}
                     >
                       <DownloadIcon />
@@ -353,7 +357,7 @@ const GalleryLightbox = ({
 
               {/* Share button */}
               <Box sx={{ textAlign: 'center' }}>
-                <IconButton onClick={handleShare} sx={{ color: 'white' }}>
+                <IconButton onClick={handleShare} aria-label="Share / 分享" sx={{ color: 'white' }}>
                   <ShareIcon />
                 </IconButton>
                 <Typography variant="caption" sx={{ color: 'white', display: 'block' }}>
@@ -366,6 +370,7 @@ const GalleryLightbox = ({
                 <Box sx={{ textAlign: 'center' }}>
                   <IconButton
                     onClick={handleSetCover}
+                    aria-label="Set Cover / 设为封面"
                     disabled={settingCover}
                     sx={{ color: 'white' }}
                   >
@@ -385,6 +390,7 @@ const GalleryLightbox = ({
                       onClose();
                       onRequestDelete(currentImage);
                     }}
+                    aria-label={currentImage.user_requested_deletion ? 'Requested / 已申请删除' : 'Report / 举报'}
                     disabled={currentImage.user_requested_deletion}
                     sx={{ color: currentImage.user_requested_deletion ? 'grey.500' : 'white' }}
                   >

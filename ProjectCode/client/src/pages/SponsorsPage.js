@@ -281,12 +281,12 @@ export default function SponsorsPage({ language } = {}) {
                   {showAdmin && (
                     <Box sx={{ display: 'flex', gap: 0.5, flexShrink: 0 }}>
                       <Tooltip title="Edit / 编辑">
-                        <IconButton size="small" onClick={() => handleEditDonor(donor)}>
+                        <IconButton size="small" aria-label={`Edit / 编辑 — ${donor.hide_name ? 'Anonymous Donor' : donor.name}`} onClick={() => handleEditDonor(donor)}>
                           <EditIcon fontSize="small" color="primary" />
                         </IconButton>
                       </Tooltip>
                       <Tooltip title="Delete / 删除">
-                        <IconButton size="small" onClick={() => handleDeleteClick(donor)}>
+                        <IconButton size="small" aria-label={`Delete / 删除 — ${donor.hide_name ? 'Anonymous Donor' : donor.name}`} onClick={() => handleDeleteClick(donor)}>
                           <DeleteIcon fontSize="small" color="error" />
                         </IconButton>
                       </Tooltip>

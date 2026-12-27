@@ -443,6 +443,7 @@ export default function RecordsPage() {
           <TableCell sx={{ px: { xs: 0.5, sm: 1 } }}>
             <IconButton
               size="small"
+              aria-label={`Edit record — ${row.fullName} / 编辑记录 — ${row.fullName}`}
               onClick={() => handleOpenDialog('edit', row)}
               sx={{ color: '#FFA500' }}
             >
@@ -450,6 +451,7 @@ export default function RecordsPage() {
             </IconButton>
             <IconButton
               size="small"
+              aria-label={`Delete record — ${row.fullName} / 删除记录 — ${row.fullName}`}
               onClick={() => handleDeleteClick(row)}
               sx={{ color: '#ff4444' }}
             >

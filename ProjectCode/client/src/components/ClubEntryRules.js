@@ -186,6 +186,7 @@ function RevisionRow({ version, expanded, onToggle, adminModeEnabled, onEdit }) 
             <Tooltip title="Edit revision / 编辑版本">
               <IconButton
                 size="small"
+                aria-label={`Edit revision / 编辑版本 — ${version.title}`}
                 onClick={(e) => { e.stopPropagation(); onEdit(version); }}
                 sx={{ color: ORANGE }}
               >

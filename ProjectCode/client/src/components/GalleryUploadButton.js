@@ -219,7 +219,7 @@ const GalleryUploadButton = ({
               上传照片
             </Typography>
           </Box>
-          <IconButton onClick={handleClose} disabled={uploading}>
+          <IconButton onClick={handleClose} disabled={uploading} aria-label="Close / 关闭">
             <CloseIcon />
           </IconButton>
         </DialogTitle>
@@ -279,6 +279,7 @@ const GalleryUploadButton = ({
                       {!uploading && (
                         <IconButton
                           size="small"
+                          aria-label={`Remove ${item.file.name} / 移除 ${item.file.name}`}
                           onClick={() => removeFile(index)}
                           sx={{
                             position: 'absolute',

@@ -225,6 +225,7 @@ export default function NavBar() {
               <Tooltip title={hasLink(socialLinks.instagram) ? "Instagram" : (adminModeEnabled ? "Instagram (Click to configure)" : "Instagram (Not configured)")}>
                 <span>
                   <IconButton
+                    aria-label={hasLink(socialLinks.instagram) ? "Instagram" : (adminModeEnabled ? "Instagram (Click to configure)" : "Instagram (Not configured)")}
                     href={hasLink(socialLinks.instagram) ? socialLinks.instagram : '#'}
                     target={hasLink(socialLinks.instagram) ? "_blank" : undefined}
                     onClick={(e) => handleSocialClick(socialLinks.instagram, e)}
@@ -238,6 +239,7 @@ export default function NavBar() {
               <Tooltip title={hasLink(socialLinks.xiaohongshu) ? (isEnglish ? "Xiaohongshu" : "Xiaohongshu / 小红书") : (adminModeEnabled ? "Xiaohongshu (Click to configure)" : "Xiaohongshu (Not configured)")}>
                 <span>
                   <IconButton
+                    aria-label={hasLink(socialLinks.xiaohongshu) ? (isEnglish ? "Xiaohongshu" : "Xiaohongshu / 小红书") : (adminModeEnabled ? "Xiaohongshu (Click to configure)" : "Xiaohongshu (Not configured)")}
                     href={hasLink(socialLinks.xiaohongshu) ? socialLinks.xiaohongshu : '#'}
                     target={hasLink(socialLinks.xiaohongshu) ? "_blank" : undefined}
                     onClick={(e) => handleSocialClick(socialLinks.xiaohongshu, e)}
@@ -251,6 +253,7 @@ export default function NavBar() {
               <Tooltip title={hasLink(socialLinks.heylo) ? "Heylo" : (adminModeEnabled ? "Heylo (Click to configure)" : "Heylo (Not configured)")}>
                 <span>
                   <IconButton
+                    aria-label={hasLink(socialLinks.heylo) ? "Heylo" : (adminModeEnabled ? "Heylo (Click to configure)" : "Heylo (Not configured)")}
                     href={hasLink(socialLinks.heylo) ? socialLinks.heylo : '#'}
                     target={hasLink(socialLinks.heylo) ? "_blank" : undefined}
                     onClick={(e) => handleSocialClick(socialLinks.heylo, e)}
@@ -264,6 +267,7 @@ export default function NavBar() {
               <Tooltip title={hasLink(socialLinks.shop) || hasLink(socialLinks.shopDemoVideo) ? (isEnglish ? "Shop" : "Shop / 商店") : (adminModeEnabled ? "Shop (Click to configure)" : "Shop (Not configured)")}>
                 <span>
                   <IconButton
+                    aria-label={hasLink(socialLinks.shop) || hasLink(socialLinks.shopDemoVideo) ? (isEnglish ? "Shop" : "Shop / 商店") : (adminModeEnabled ? "Shop (Click to configure)" : "Shop (Not configured)")}
                     onClick={handleShopClick}
                     disabled={!hasLink(socialLinks.shop) && !hasLink(socialLinks.shopDemoVideo) && !adminModeEnabled}
                     sx={socialIconSx(hasLink(socialLinks.shop) || hasLink(socialLinks.shopDemoVideo))}
@@ -350,6 +354,7 @@ export default function NavBar() {
 
               <Tooltip title={isEnglish ? "Profile" : "Profile / 个人资料"}>
                 <IconButton
+                  aria-label={isEnglish ? "Profile" : "Profile / 个人资料"}
                   component={NavLink}
                   to="/profile"
                   sx={{
@@ -411,7 +416,7 @@ export default function NavBar() {
         <Box sx={{ width: 260, pt: 1 }} role="presentation">
           <Box sx={{ display: 'flex', alignItems: 'center', px: 2, py: 1 }}>
             <Box component="img" src="/PageLogo.png" alt="NewBee Running Club" sx={{ height: 32 }} />
-            <IconButton onClick={() => setDrawerOpen(false)} sx={{ ml: 'auto' }}>
+            <IconButton onClick={() => setDrawerOpen(false)} aria-label="Close menu / 关闭菜单" sx={{ ml: 'auto' }}>
               <CloseIcon />
             </IconButton>
           </Box>
@@ -543,6 +548,7 @@ export default function NavBar() {
           <span>{isEnglish ? 'Personalized Design Demo' : 'Personalized Design Demo / 个性化设计演示'}</span>
           <IconButton
             onClick={() => setDemoVideoOpen(false)}
+            aria-label="Close / 关闭"
             sx={{
               color: 'white',
               '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.15)' },

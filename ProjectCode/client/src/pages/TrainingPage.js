@@ -893,6 +893,7 @@ export default function TrainingPage() {
                         </Box>
                         <Tooltip title={tip.user_upvoted ? "Remove upvote" : "Upvote this tip"}>
                           <IconButton
+                            aria-label={tip.user_upvoted ? `Remove upvote / 取消点赞 — ${tip.title}` : `Upvote this tip / 点赞 — ${tip.title}`}
                             onClick={() => handleUpvote(tip.id)}
                             sx={{
                               color: tip.user_upvoted ? ORANGE : MUTED,

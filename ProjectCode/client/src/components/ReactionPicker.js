@@ -80,6 +80,7 @@ export default function ReactionPicker({ eventId, reactions = [], disabled = fal
         ))}
         <IconButton
           size="small"
+          aria-label="Add reaction / 添加回应"
           onClick={handleOpenPicker}
           disabled={disabled}
           sx={{
@@ -107,6 +108,7 @@ export default function ReactionPicker({ eventId, reactions = [], disabled = fal
               return (
                 <IconButton
                   key={emoji}
+                  aria-label={isSelected ? `Remove reaction ${emoji} / 取消回应 ${emoji}` : `React with ${emoji} / 用 ${emoji} 回应`}
                   onClick={() => handleToggleReaction(emoji)}
                   disabled={loading}
                   sx={{
@@ -154,6 +156,7 @@ export default function ReactionPicker({ eventId, reactions = [], disabled = fal
 
       <Tooltip title="Add reaction">
         <IconButton
+          aria-label="Add reaction / 添加回应"
           onClick={handleOpenPicker}
           disabled={disabled}
           size="small"
@@ -188,6 +191,7 @@ export default function ReactionPicker({ eventId, reactions = [], disabled = fal
               return (
                 <IconButton
                   key={emoji}
+                  aria-label={isSelected ? `Remove reaction ${emoji} / 取消回应 ${emoji}` : `React with ${emoji} / 用 ${emoji} 回应`}
                   onClick={() => handleToggleReaction(emoji)}
                   disabled={loading}
                   sx={{

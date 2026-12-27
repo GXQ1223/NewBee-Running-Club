@@ -257,7 +257,10 @@ export default function MeetingMinutesEditor({ firebaseUid }) {
                 Add New
               </Button>
             )}
-            <IconButton onClick={handleToggleExpand}>
+            <IconButton
+              onClick={handleToggleExpand}
+              aria-label={expanded ? 'Collapse meeting minutes / 收起会议纪要' : 'Expand meeting minutes / 展开会议纪要'}
+            >
               {expanded ? <ExpandLess /> : <ExpandMore />}
             </IconButton>
           </Box>
@@ -391,6 +394,7 @@ export default function MeetingMinutesEditor({ firebaseUid }) {
                             size="small"
                             onClick={() => toggleView(minutes.id)}
                             title="View"
+                            aria-label={`View — ${minutes.title} / 查看 — ${minutes.title}`}
                           >
                             {viewingId === minutes.id ? <ExpandLess /> : <ExpandMore />}
                           </IconButton>
@@ -398,6 +402,7 @@ export default function MeetingMinutesEditor({ firebaseUid }) {
                             size="small"
                             onClick={() => handleStartEdit(minutes)}
                             title="Edit"
+                            aria-label={`Edit — ${minutes.title} / 编辑 — ${minutes.title}`}
                             disabled={isEditing}
                           >
                             <EditIcon />
@@ -406,6 +411,7 @@ export default function MeetingMinutesEditor({ firebaseUid }) {
                             size="small"
                             onClick={() => handleDeleteClick(minutes)}
                             title="Delete"
+                            aria-label={`Delete — ${minutes.title} / 删除 — ${minutes.title}`}
                             color="error"
                             disabled={isEditing}
                           >

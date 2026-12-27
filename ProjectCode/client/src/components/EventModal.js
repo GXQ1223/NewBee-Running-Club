@@ -93,6 +93,7 @@ export default function EventModal({ open, onClose, event }) {
           />
           <IconButton
             onClick={onClose}
+            aria-label="Close / 关闭"
             sx={{
               position: 'absolute',
               top: 8,
@@ -141,7 +142,7 @@ export default function EventModal({ open, onClose, event }) {
           )}
         </Box>
         {!eventImage && (
-          <IconButton onClick={onClose} size="small">
+          <IconButton onClick={onClose} size="small" aria-label="Close / 关闭">
             <CloseIcon />
           </IconButton>
         )}
