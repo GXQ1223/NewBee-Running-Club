@@ -62,7 +62,7 @@ describe('ReactionPicker', () => {
     openFullPicker();
     expect(screen.getByText('Pick a reaction')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '🎉' }));
+    fireEvent.click(screen.getByRole('button', { name: 'React with 🎉 / 用 🎉 回应' }));
     expect(toggleReaction).toHaveBeenCalledWith(2, '🎉', 'user-1');
 
     expect(await screen.findByText('🎉 1')).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe('ReactionPicker', () => {
 
     render(<ReactionPicker eventId={1} reactions={reactions} onError={onError} />);
     openFullPicker();
-    fireEvent.click(screen.getByRole('button', { name: '👏' }));
+    fireEvent.click(screen.getByRole('button', { name: 'React with 👏 / 用 👏 回应' }));
 
     await waitFor(() =>
       expect(onError).toHaveBeenCalledWith('Failed to react / 反应失败')
@@ -137,18 +137,18 @@ describe('ReactionPicker', () => {
     });
     render(<ReactionPicker eventId={4} reactions={reactions} compact />);
     openFullPicker();
-    const beeBtn = screen.getByRole('button', { name: '🐝' });
-    expect(screen.getByRole('button', { name: '⭐' })).toBeInTheDocument();
+    const beeBtn = screen.getByRole('button', { name: 'React with 🐝 / 用 🐝 回应' });
+    expect(screen.getByRole('button', { name: 'React with ⭐ / 用 ⭐ 回应' })).toBeInTheDocument();
 
     // Clicking inside the popover stops propagation without closing it
     fireEvent.click(beeBtn.parentElement);
-    expect(screen.getByRole('button', { name: '⭐' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'React with ⭐ / 用 ⭐ 回应' })).toBeInTheDocument();
 
     fireEvent.click(beeBtn);
     expect(toggleReaction).toHaveBeenCalledWith(4, '🐝', 'user-1');
     expect(await screen.findByText('🐝')).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: '⭐' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'React with ⭐ / 用 ⭐ 回应' })).not.toBeInTheDocument()
     );
   });
 

@@ -461,7 +461,7 @@ describe('members table', () => {
     await waitForDashboard();
 
     const row = screen.getByText('Runner A').closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'Edit Member' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^Edit Member — / }));
     const dialog = await screen.findByRole('dialog');
 
     fireEvent.change(within(dialog).getByLabelText('NYRR Registered Name'), { target: { value: 'Runner AA' } });
@@ -505,7 +505,7 @@ describe('members table', () => {
     await waitForDashboard();
 
     const row = screen.getByText('Runner B').closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'Edit Member' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^Edit Member — / }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Failed to update member. Please try again.')).toBeInTheDocument();
@@ -521,12 +521,12 @@ describe('members table', () => {
 
     // Close via Escape (Dialog onClose)
     const row = screen.getByText('Runner A').closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'Edit Member' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^Edit Member — / }));
     fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape', code: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
     // Close via the title close icon
-    fireEvent.click(await within(row).findByRole('button', { name: 'Edit Member' }));
+    fireEvent.click(await within(row).findByRole('button', { name: /^Edit Member — / }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByTestId('CloseIcon').closest('button'));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -547,7 +547,7 @@ describe('activities tab', () => {
     expect(screen.getByText('Run 2')).toBeInTheDocument();
 
     const row = screen.getByText('Solo Run').closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'Reject' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^Reject — / }));
     await waitFor(() =>
       expect(activitiesApi.verifyActivity).toHaveBeenCalledWith(41, false, 'Activity not verified', ADMIN_UID)
     );
@@ -561,7 +561,7 @@ describe('activities tab', () => {
     openTab('Activities (2)');
 
     const row = (await screen.findByText('Group Run')).closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'View Details & Verify' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^View Details & Verify — / }));
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/Member: Runner A/)).toBeInTheDocument();
@@ -586,7 +586,7 @@ describe('activities tab', () => {
     openTab('Activities (2)');
 
     const row = (await screen.findByText('Solo Run')).closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'View Details & Verify' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^View Details & Verify — / }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Activity #2')).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel / 取消' }));
@@ -594,12 +594,12 @@ describe('activities tab', () => {
 
     // Re-open and close via Escape (Dialog onClose)
     const rowAgain = screen.getByText('Solo Run').closest('tr');
-    fireEvent.click(await within(rowAgain).findByRole('button', { name: 'View Details & Verify' }));
+    fireEvent.click(await within(rowAgain).findByRole('button', { name: /^View Details & Verify — / }));
     fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape', code: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
     // Re-open and reject from the details dialog
-    fireEvent.click(await within(rowAgain).findByRole('button', { name: 'View Details & Verify' }));
+    fireEvent.click(await within(rowAgain).findByRole('button', { name: /^View Details & Verify — / }));
     const dialogAgain = await screen.findByRole('dialog');
     fireEvent.click(within(dialogAgain).getByRole('button', { name: 'Reject / 拒绝' }));
     await waitFor(() =>
@@ -615,7 +615,7 @@ describe('activities tab', () => {
     openTab('Activities (2)');
 
     const row = (await screen.findByText('Solo Run')).closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'Reject' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^Reject — / }));
     expect(await screen.findByText('Failed to verify activity. Please try again.')).toBeInTheDocument();
   });
 });
@@ -655,7 +655,7 @@ describe('events tab', () => {
     openTab('Events');
 
     const row = (await screen.findByText('Legacy Gala')).closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'Edit' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^Edit — / }));
     expect(await screen.findByTestId('event-composer')).toHaveTextContent('composer-editing:11');
   });
 
@@ -686,7 +686,7 @@ describe('events tab', () => {
     openTab('Events');
 
     const row = (await screen.findByText('Spring Run')).closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'Edit' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^Edit — / }));
     await screen.findByTestId('event-composer');
 
     eventsApi.getAllEvents.mockRejectedValue(new Error('nope'));
@@ -703,7 +703,7 @@ describe('events tab', () => {
     openTab('Events');
 
     const row = (await screen.findByText('Spring Run')).closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^Delete — / }));
     expect(await screen.findByText('Delete Event?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByText('Delete Event?')).not.toBeInTheDocument());
@@ -711,7 +711,7 @@ describe('events tab', () => {
 
     // Re-query the row: the exiting dialog aria-hid the page until unmounted
     const rowAgain = screen.getByText('Spring Run').closest('tr');
-    fireEvent.click(await within(rowAgain).findByRole('button', { name: 'Delete' }));
+    fireEvent.click(await within(rowAgain).findByRole('button', { name: /^Delete — / }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(eventsApi.deleteEvent).toHaveBeenCalledWith(10, ADMIN_UID));
     expect(await screen.findByText('Event deleted successfully!')).toBeInTheDocument();
@@ -770,7 +770,7 @@ describe('banners tab', () => {
     openTab('Banners');
 
     const row = (await screen.findByText('Banner One')).closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'Edit' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^Edit — / }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Edit Banner / 编辑横幅')).toBeInTheDocument();
     fireEvent.change(within(dialog).getByLabelText('Label (Chinese)'), { target: { value: '新横幅' } });
@@ -793,7 +793,7 @@ describe('banners tab', () => {
     openTab('Banners');
 
     const row = (await screen.findByText('No label')).closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^Delete — / }));
     expect(await screen.findByText('Delete Banner?')).toBeInTheDocument();
     expect(screen.getByText(/delete the banner "Banner #21"/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
@@ -864,7 +864,7 @@ describe('sections tab', () => {
 
     // Edit Section One
     const row = (await screen.findByText('Section One')).closest('tr');
-    fireEvent.click(within(row).getByRole('button', { name: 'Edit' }));
+    fireEvent.click(within(row).getByRole('button', { name: /^Edit — / }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Edit Section / 编辑板块')).toBeInTheDocument();
     fireEvent.change(within(dialog).getByLabelText(/Title \(Chinese\)/), { target: { value: '新板块' } });
@@ -881,7 +881,7 @@ describe('sections tab', () => {
     // Delete the untitled section -> fallback name (findBy: the exiting edit
     // dialog aria-hides the page briefly)
     const untitledRow = screen.getByText('No Image').closest('tr');
-    fireEvent.click(await within(untitledRow).findByRole('button', { name: 'Delete' }));
+    fireEvent.click(await within(untitledRow).findByRole('button', { name: /^Delete — / }));
     expect(await screen.findByText('Delete Section?')).toBeInTheDocument();
     expect(screen.getByText(/delete the section "Section #31"/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));

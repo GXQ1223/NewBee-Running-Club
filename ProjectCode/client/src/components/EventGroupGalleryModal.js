@@ -120,7 +120,7 @@ const EventGroupGalleryModal = ({
             {group.event_count} events
           </Typography>
         </Box>
-        <IconButton onClick={onClose} sx={{ color: '#666' }}>
+        <IconButton onClick={onClose} aria-label="Close / 关闭" sx={{ color: '#666' }}>
           <CloseIcon />
         </IconButton>
       </Box>
@@ -173,6 +173,7 @@ const EventGroupGalleryModal = ({
                   {adminModeEnabled && (
                     <IconButton
                       size="small"
+                      aria-label={`Remove ${event.name} from group / 将 ${event.name} 移出分组`}
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedEvent(event);

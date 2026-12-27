@@ -279,6 +279,7 @@ function SortableSection({ section, isBig, adminModeEnabled, onEdit, onPositionE
             <Tooltip title="Adjust image position / 调整图片位置">
               <IconButton
                 size="small"
+                aria-label="Adjust image position / 调整图片位置"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -295,6 +296,7 @@ function SortableSection({ section, isBig, adminModeEnabled, onEdit, onPositionE
           )}
           <Tooltip title="Edit Section">
             <IconButton
+              aria-label="Edit Section / 编辑板块"
               onClick={(e) => onEdit(e, section)}
               sx={{
                 backgroundColor: 'rgba(255, 165, 0, 0.9)',
@@ -313,6 +315,7 @@ function SortableSection({ section, isBig, adminModeEnabled, onEdit, onPositionE
           <IconButton
             {...attributes}
             {...listeners}
+            aria-label="Drag to reorder / 拖动排序"
             onClick={(e) => e.preventDefault()}
             sx={{
               position: 'absolute',
@@ -866,6 +869,7 @@ export default function HomePage() {
                 <Tooltip title="Adjust image position / 调整图片位置">
                   <IconButton
                     size="small"
+                    aria-label="Adjust image position / 调整图片位置"
                     onClick={(e) => {
                       e.stopPropagation();
                       setCarouselPositionEditing(true);

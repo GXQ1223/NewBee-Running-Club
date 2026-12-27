@@ -840,6 +840,7 @@ export default function AboutPage() {
                       <Tooltip title="Edit / 编辑">
                         <IconButton
                           size="small"
+                          aria-label={`Edit / 编辑 — ${meeting.title}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleStartEditMeeting(meeting);
@@ -853,6 +854,7 @@ export default function AboutPage() {
                       <Tooltip title="Delete / 删除">
                         <IconButton
                           size="small"
+                          aria-label={`Delete / 删除 — ${meeting.title}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleDeleteMeetingClick(meeting);

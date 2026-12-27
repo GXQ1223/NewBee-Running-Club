@@ -145,7 +145,7 @@ const AddRaceRecordDialog = ({ open, onClose, onSubmitted, firebaseUid, editSubm
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>
         {editSubmission ? 'Edit Race Record / 编辑比赛成绩' : 'Add Race Record / 添加比赛成绩'}
-        <IconButton onClick={onClose} sx={{ position: 'absolute', right: 8, top: 8 }}>
+        <IconButton onClick={onClose} aria-label="Close / 关闭" sx={{ position: 'absolute', right: 8, top: 8 }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>
