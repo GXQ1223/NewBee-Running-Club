@@ -64,7 +64,7 @@ jest.mock('./pages/LoginPage', () => ({ __esModule: true, default: () => 'stub-l
 jest.mock('./pages/ProfilePage', () => ({ __esModule: true, default: () => 'stub-profile-page' }));
 jest.mock('./pages/RecordsPage', () => ({ __esModule: true, default: () => 'stub-records-page' }));
 jest.mock('./pages/RegisterPage', () => ({ __esModule: true, default: () => 'stub-register-page' }));
-jest.mock('./pages/SponsorsPage', () => ({ __esModule: true, default: () => 'stub-sponsors-page' }));
+jest.mock('./pages/SponsorsPage', () => ({ __esModule: true, default: ({ language }) => (language === 'en' ? 'stub-english-sponsors-page' : 'stub-sponsors-page') }));
 jest.mock('./pages/TrainingPage', () => ({ __esModule: true, default: () => 'stub-training-page' }));
 
 const renderAt = (path) => {
@@ -94,6 +94,21 @@ describe('theme', () => {
 });
 
 describe('App shell', () => {
+  test('renders a bilingual skip link as the first focusable element, targeting main', async () => {
+    const { container } = renderAt('/');
+
+    const skipLink = screen.getByRole('link', { name: /skip to main content/i });
+    expect(skipLink).toHaveTextContent('跳到主要内容');
+    expect(skipLink).toHaveAttribute('href', '#main-content');
+    // It precedes every NavBar link in the DOM, so it is tabbed to first
+    expect(container.querySelector('a')).toBe(skipLink);
+
+    const main = screen.getByRole('main');
+    expect(main).toHaveAttribute('id', 'main-content');
+    expect(main).toHaveAttribute('tabindex', '-1');
+    await flush();
+  });
+
   test('shows the Suspense fallback, then renders a lazy route', async () => {
     renderAt('/about');
 
@@ -132,6 +147,7 @@ describe('App shell', () => {
     ['/records', 'stub-records-page'],
     ['/join', 'stub-join-page'],
     ['/sponsors', 'stub-sponsors-page'],
+    ['/en/sponsors', 'stub-english-sponsors-page'],
     ['/login', 'stub-login-page'],
     ['/register', 'stub-register-page'],
     ['/profile', 'stub-profile-page'],

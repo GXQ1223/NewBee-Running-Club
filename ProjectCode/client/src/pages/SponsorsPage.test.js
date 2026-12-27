@@ -43,9 +43,9 @@ jest.mock('../components/DonationLedger', () => ({
 // The hero donation card has its own test suite (DonationHeroCard.test.js); stub it here
 jest.mock('../components/DonationHeroCard', () => ({
   __esModule: true,
-  default: () => {
+  default: ({ language }) => {
     const React = require('react');
-    return React.createElement('div', { 'data-testid': 'donation-hero-card' });
+    return React.createElement('div', { 'data-testid': 'donation-hero-card', 'data-language': language || 'bilingual' });
   },
 }));
 
@@ -69,6 +69,13 @@ const renderPage = () =>
   render(
     <MemoryRouter>
       <SponsorsPage />
+    </MemoryRouter>
+  );
+
+const renderEnglishPage = () =>
+  render(
+    <MemoryRouter initialEntries={['/en/sponsors']}>
+      <SponsorsPage language="en" />
     </MemoryRouter>
   );
 
@@ -370,5 +377,70 @@ describe('ledger tab visibility', () => {
     await screen.findByText('Jane Zhang');
     expect(screen.queryByText('All Donations · Ledger')).not.toBeInTheDocument();
     expect(screen.queryByTestId('donation-ledger')).not.toBeInTheDocument();
+  });
+});
+
+describe('English public page (/en/sponsors)', () => {
+  test('shows the open-to-all section before donations, with calendar and join links', async () => {
+    const { container } = renderEnglishPage();
+    await screen.findByText('Jane Zhang');
+
+    const section = container.querySelector('#open-to-all');
+    expect(section).not.toBeNull();
+    expect(within(section).getByRole('heading', { name: 'Open to everyone' })).toBeInTheDocument();
+    expect(within(section).getByText(/founded in 2016 by Chinese runners in New York and is open to everyone/)).toBeInTheDocument();
+    expect(within(section).getByText(/public group runs welcome runners of all backgrounds, languages, and experience levels/)).toBeInTheDocument();
+    expect(within(section).getByText(/You do not need to be a club member to join a public group run/)).toBeInTheDocument();
+    expect(within(section).getByRole('link', { name: 'View calendar' })).toHaveAttribute('href', '/calendar');
+    expect(within(section).getByRole('link', { name: 'Join NewBee' })).toHaveAttribute('href', '/join');
+    // Section comes before the donation card in document order
+    const card = screen.getByTestId('donation-hero-card');
+    expect(card).toHaveAttribute('data-language', 'en');
+    expect(section.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('link', { name: '中文 / Bilingual' })).toHaveAttribute('href', '/sponsors');
+  });
+
+  test('is English-only UI with no legal specifics (donor data aside)', async () => {
+    const { container } = renderEnglishPage();
+    await screen.findByText('Jane Zhang');
+    expect(screen.getByText('Anonymous Donor')).toBeInTheDocument();
+    expect(screen.getAllByText('Thank you for your support!').length).toBeGreaterThan(0);
+    expect(screen.getByRole('tab', { name: 'Individual Donors' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Enterprise Donors' })).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/EIN|501\(c\)\(3\)|tax-deductible|member-only/i);
+    // The only Chinese on the page is the link back to the bilingual page
+    expect(container.textContent.replace('中文 / Bilingual', '')).not.toMatch(/[\u3400-\u9fff]/);
+  });
+
+  test('stays public and read-only even when admin mode is on', async () => {
+    useAdmin.mockReturnValue({ adminModeEnabled: true });
+    renderEnglishPage();
+    expect(await screen.findByText('Jane Zhang')).toBeInTheDocument();
+    expect(getPublicDonors).toHaveBeenCalled();
+    expect(getAllDonors).not.toHaveBeenCalled();
+    expect(getHideAmounts).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Admin mode enabled/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Add Donor/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/All Donations/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('donation-ledger')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('EditIcon')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('DeleteIcon')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^\$/)).not.toBeInTheDocument();
+  });
+
+  test('load failure shows an English-only error', async () => {
+    getPublicDonors.mockRejectedValue(new Error('down'));
+    renderEnglishPage();
+    expect(await screen.findByText('Failed to load donors. Please try again.')).toBeInTheDocument();
+  });
+
+  test('the bilingual page links to the English page and keeps its Chinese labels', async () => {
+    renderPage();
+    await screen.findByText('Jane Zhang');
+    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en/sponsors');
+    expect(screen.getByText('我们的捐赠者')).toBeInTheDocument();
+    expect(screen.getByTestId('donation-hero-card')).toHaveAttribute('data-language', 'bilingual');
+    expect(screen.queryByText('Open to everyone')).not.toBeInTheDocument();
   });
 });

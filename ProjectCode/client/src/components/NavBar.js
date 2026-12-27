@@ -59,6 +59,10 @@ export default function NavBar() {
   const [shopDialogOpen, setShopDialogOpen] = useState(false);
   const [demoVideoOpen, setDemoVideoOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // English routes (for example /en/sponsors) get English-only navigation;
+  // every other route keeps the existing bilingual labels.
+  const isEnglish = location.pathname === '/en' || location.pathname.startsWith('/en/');
+  const activePath = isEnglish ? (location.pathname.replace(/^\/en(?=\/|$)/, '') || '/') : location.pathname;
 
   // Helper to check if a social link is configured
   const hasLink = (link) => link && link.trim() !== '' && link !== '#';
@@ -171,7 +175,7 @@ export default function NavBar() {
             {showPills && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, flexWrap: 'wrap', flex: 1, minWidth: 0 }}>
                 {navLinks.map((link) => {
-                  const isActive = location.pathname === link.path;
+                  const isActive = activePath === link.path;
                   return (
                     <Button
                       key={link.path}
@@ -196,17 +200,19 @@ export default function NavBar() {
                       }}
                     >
                       {link.en}
-                      <Box
-                        component="span"
-                        sx={{
-                          ml: 0.6,
-                          fontSize: '0.6875rem',
-                          fontWeight: 400,
-                          color: isActive ? 'rgba(255,255,255,0.85)' : MUTED,
-                        }}
-                      >
-                        {link.cn}
-                      </Box>
+                      {!isEnglish && (
+                        <Box
+                          component="span"
+                          sx={{
+                            ml: 0.6,
+                            fontSize: '0.6875rem',
+                            fontWeight: 400,
+                            color: isActive ? 'rgba(255,255,255,0.85)' : MUTED,
+                          }}
+                        >
+                          {link.cn}
+                        </Box>
+                      )}
                     </Button>
                   );
                 })}
@@ -229,7 +235,7 @@ export default function NavBar() {
                   </IconButton>
                 </span>
               </Tooltip>
-              <Tooltip title={hasLink(socialLinks.xiaohongshu) ? "Xiaohongshu / 小红书" : (adminModeEnabled ? "Xiaohongshu (Click to configure)" : "Xiaohongshu (Not configured)")}>
+              <Tooltip title={hasLink(socialLinks.xiaohongshu) ? (isEnglish ? "Xiaohongshu" : "Xiaohongshu / 小红书") : (adminModeEnabled ? "Xiaohongshu (Click to configure)" : "Xiaohongshu (Not configured)")}>
                 <span>
                   <IconButton
                     href={hasLink(socialLinks.xiaohongshu) ? socialLinks.xiaohongshu : '#'}
@@ -255,7 +261,7 @@ export default function NavBar() {
                   </IconButton>
                 </span>
               </Tooltip>
-              <Tooltip title={hasLink(socialLinks.shop) || hasLink(socialLinks.shopDemoVideo) ? "Shop / 商店" : (adminModeEnabled ? "Shop (Click to configure)" : "Shop (Not configured)")}>
+              <Tooltip title={hasLink(socialLinks.shop) || hasLink(socialLinks.shopDemoVideo) ? (isEnglish ? "Shop" : "Shop / 商店") : (adminModeEnabled ? "Shop (Click to configure)" : "Shop (Not configured)")}>
                 <span>
                   <IconButton
                     onClick={handleShopClick}
@@ -268,7 +274,7 @@ export default function NavBar() {
               </Tooltip>
 
               {/* Admin Panel Button with Mode Toggle - only visible to admins */}
-              {isAdmin && (
+              {isAdmin && !isEnglish && (
                 <Box
                   sx={{
                     display: 'flex',
@@ -281,7 +287,7 @@ export default function NavBar() {
                     ml: { xs: 0.25, sm: 0.5 },
                   }}
                 >
-                  <Tooltip title={isFullAdmin ? "Admin Dashboard / 管理仪表板" : "Committee Dashboard / 委员仪表板"}>
+                  <Tooltip title={isEnglish ? (isFullAdmin ? "Admin Dashboard" : "Committee Dashboard") : (isFullAdmin ? "Admin Dashboard / 管理仪表板" : "Committee Dashboard / 委员仪表板")}>
                     <Button
                       component={NavLink}
                       to="/admin"
@@ -316,7 +322,7 @@ export default function NavBar() {
                       {isWide && <span style={{ marginLeft: '4px' }}>{isFullAdmin ? 'Admin' : 'Committee'}</span>}
                     </Button>
                   </Tooltip>
-                  <Tooltip title={adminModeEnabled ? "Switch to Runner Mode / 切换跑者模式" : `Switch to ${isFullAdmin ? 'Admin' : 'Committee'} Mode / 切换${isFullAdmin ? '管理员' : '委员'}模式`}>
+                  <Tooltip title={isEnglish ? (adminModeEnabled ? "Switch to Runner Mode" : `Switch to ${isFullAdmin ? 'Admin' : 'Committee'} Mode`) : (adminModeEnabled ? "Switch to Runner Mode / 切换跑者模式" : `Switch to ${isFullAdmin ? 'Admin' : 'Committee'} Mode / 切换${isFullAdmin ? '管理员' : '委员'}模式`)}>
                     <Box sx={{ display: 'flex', alignItems: 'center', pr: { xs: 0.5, sm: 1 } }}>
                       <Switch
                         checked={adminModeEnabled}
@@ -342,7 +348,7 @@ export default function NavBar() {
                 </Box>
               )}
 
-              <Tooltip title="Profile / 个人资料">
+              <Tooltip title={isEnglish ? "Profile" : "Profile / 个人资料"}>
                 <IconButton
                   component={NavLink}
                   to="/profile"
@@ -382,7 +388,7 @@ export default function NavBar() {
                   }
                 }}
               >
-                {isWide ? 'Join NewBee 加入新蜂' : 'Join 加入'}
+                {isEnglish ? (isWide ? 'Join NewBee' : 'Join') : (isWide ? 'Join NewBee 加入新蜂' : 'Join 加入')}
               </Button>
 
               {/* Mobile menu button */}
@@ -412,7 +418,7 @@ export default function NavBar() {
           <Divider />
           <List>
             {navLinks.map((link) => {
-              const isActive = location.pathname === link.path;
+              const isActive = activePath === link.path;
               return (
                 <ListItemButton
                   key={link.path}
@@ -428,7 +434,7 @@ export default function NavBar() {
                 >
                   <ListItemText
                     primary={link.en}
-                    secondary={link.cn}
+                    secondary={isEnglish ? undefined : link.cn}
                     primaryTypographyProps={{ fontWeight: 600, fontSize: '0.9rem', color: isActive ? ORANGE : INK }}
                     secondaryTypographyProps={{ fontSize: '0.75rem' }}
                   />
@@ -449,7 +455,7 @@ export default function NavBar() {
               }}
             >
               <Typography sx={{ color: '#fff', fontWeight: 600, fontSize: '0.9rem', py: 0.25 }}>
-                Join NewBee 加入新蜂
+                {isEnglish ? 'Join NewBee' : 'Join NewBee 加入新蜂'}
               </Typography>
             </ListItemButton>
           </List>
@@ -465,11 +471,11 @@ export default function NavBar() {
         PaperProps={{ sx: { borderRadius: 3 } }}
       >
         <DialogTitle sx={{ textAlign: 'center', fontWeight: 700, pb: 1 }}>
-          Shop / 商店
+          {isEnglish ? 'Shop' : 'Shop / 商店'}
         </DialogTitle>
         <DialogContent sx={{ pb: 4 }}>
           <Typography variant="body2" sx={{ textAlign: 'center', color: 'text.secondary', mb: 3 }}>
-            How would you like to start? / 您想如何开始？
+            {isEnglish ? 'How would you like to start?' : 'How would you like to start? / 您想如何开始？'}
           </Typography>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center">
             <Button
@@ -489,7 +495,7 @@ export default function NavBar() {
             >
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <span>Go to Store</span>
-                <span style={{ fontSize: '0.8rem', opacity: 0.9 }}>直接进入商店</span>
+                {!isEnglish && <span style={{ fontSize: '0.8rem', opacity: 0.9 }}>直接进入商店</span>}
               </Box>
             </Button>
             <Button
@@ -510,7 +516,7 @@ export default function NavBar() {
             >
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <span>Watch Demo</span>
-                <span style={{ fontSize: '0.8rem', opacity: 0.9 }}>个性化设计演示</span>
+                {!isEnglish && <span style={{ fontSize: '0.8rem', opacity: 0.9 }}>个性化设计演示</span>}
               </Box>
             </Button>
           </Stack>
@@ -534,7 +540,7 @@ export default function NavBar() {
           backgroundColor: '#e98f4bff',
           py: 1.25,
         }}>
-          <span>Personalized Design Demo / 个性化设计演示</span>
+          <span>{isEnglish ? 'Personalized Design Demo' : 'Personalized Design Demo / 个性化设计演示'}</span>
           <IconButton
             onClick={() => setDemoVideoOpen(false)}
             sx={{

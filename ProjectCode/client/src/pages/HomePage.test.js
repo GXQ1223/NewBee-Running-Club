@@ -139,6 +139,50 @@ const flushPromises = () =>
     await Promise.resolve();
   });
 
+const originalMatchMedia = window.matchMedia;
+
+function setReducedMotion(matches) {
+  window.matchMedia = jest.fn().mockImplementation((query) => ({
+    matches: query === '(prefers-reduced-motion: reduce)' ? matches : false,
+    media: query,
+    onchange: null,
+    addListener: jest.fn(),
+    removeListener: jest.fn(),
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+    dispatchEvent: jest.fn(),
+  }));
+}
+
+function setDocumentHidden(hidden) {
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+  Object.defineProperty(document, 'visibilityState', {
+    configurable: true,
+    get: () => (hidden ? 'hidden' : 'visible'),
+  });
+}
+
+async function renderRotatingHome() {
+  jest.useFakeTimers();
+  getActiveSections.mockResolvedValue([
+    { id: 9, title_en: 'Event Registration', title_cn: '活动报名', link_path: '/calendar', is_active: true },
+  ]);
+  getEventsByStatus.mockResolvedValue([
+    { id: 11, image_url: '/img/e1.jpg', title: 'E1' },
+    { id: 12, poster_url: '/img/e2.jpg', name: 'E2' },
+  ]);
+  render(
+    <MemoryRouter>
+      <HomePage />
+    </MemoryRouter>
+  );
+  await flushPromises();
+  return {
+    carousel: screen.getByAltText('Banner One Alt').parentElement,
+    card: screen.getByText('Event Registration').closest('a'),
+  };
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
   delete global.__capturedOnDragEnd;
@@ -151,6 +195,8 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.useRealTimers();
+  window.matchMedia = originalMatchMedia;
+  setDocumentHidden(false);
 });
 
 describe('hero banner and loading', () => {
@@ -162,12 +208,11 @@ describe('hero banner and loading', () => {
     expect(hero.src).toContain('/master-image-1-1920.jpg');
   });
 
-  test('hero banner links to the Winter League site and names the ongoing event', async () => {
+  test('hero banner is a plain club banner with no Winter League link or badge', async () => {
     await renderHome();
-    const heroLink = screen.getByRole('link', { name: /冬季联赛/ });
-    expect(heroLink).toHaveAttribute('href', 'https://newbeeevent.org');
-    expect(heroLink).toHaveAttribute('target', '_blank');
-    expect(screen.getByText(/新蜂冬季联赛进行中/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'NewBee Running Club' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /冬季联赛/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/新蜂冬季联赛进行中/)).not.toBeInTheDocument();
   });
 
   test('shows loading placeholders while the APIs are pending', () => {
@@ -211,14 +256,19 @@ describe('carousel', () => {
     expect(screen.getByRole('heading', { name: 'Banner One' })).toBeInTheDocument();
   });
 
-  test('indicator dots switch the current banner', async () => {
+  test('indicator dots are labelled buttons that switch the current banner', async () => {
     await renderHome();
-    const carousel = screen.getByAltText('Banner One Alt').parentElement;
-    const dots = [...carousel.children].find(
-      (el) => el.tagName === 'DIV' && el.children.length === banners.length && el.textContent === ''
-    );
-    fireEvent.click(dots.children[2]);
+    const firstDot = screen.getByRole('button', { name: 'Show slide 1 of 3: Banner One' });
+    const thirdDot = screen.getByRole('button', { name: 'Show slide 3 of 3: Banner Three' });
+    expect(firstDot).toHaveAttribute('aria-current', 'true');
+    expect(thirdDot).not.toHaveAttribute('aria-current');
+
+    fireEvent.click(thirdDot);
+
     expect(screen.getByRole('heading', { name: 'Banner Three' })).toBeInTheDocument();
+    expect(firstDot).not.toHaveAttribute('aria-current');
+    expect(thirdDot).toHaveAttribute('aria-current', 'true');
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   test('clicking the carousel opens the current banner (navigates for link banners)', async () => {
@@ -235,6 +285,91 @@ describe('carousel', () => {
     const img = screen.getByAltText('Banner Two');
     fireEvent.error(img);
     expect(img.src).toContain('/master-image-1-1200.jpg');
+  });
+});
+
+describe('controllable auto-rotation', () => {
+  test('the hero pause button pauses only the hero and play resumes it', async () => {
+    const { card } = await renderRotatingHome();
+    expect(screen.getAllByRole('button', { name: /Pause carousel/ })).toHaveLength(1);
+    expect(within(card).queryByRole('button', { name: /carousel/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Pause carousel/ }));
+    const playButton = screen.getByRole('button', { name: /Play carousel/ });
+    expect(playButton).toHaveAttribute('aria-pressed', 'true');
+    expect(mockNavigate).not.toHaveBeenCalled();
+
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByRole('heading', { name: 'Banner One' })).toBeInTheDocument();
+    expect(card).toHaveAttribute('href', '/calendar?event=12');
+
+    fireEvent.click(playButton);
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByRole('heading', { name: 'Banner Two' })).toBeInTheDocument();
+    expect(card).toHaveAttribute('href', '/calendar?event=11');
+  });
+
+  test('hover pauses each rotating region independently', async () => {
+    const { carousel, card } = await renderRotatingHome();
+
+    fireEvent.mouseEnter(carousel);
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByRole('heading', { name: 'Banner One' })).toBeInTheDocument();
+    expect(card).toHaveAttribute('href', '/calendar?event=12');
+
+    fireEvent.mouseLeave(carousel);
+    fireEvent.mouseEnter(card);
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByRole('heading', { name: 'Banner Two' })).toBeInTheDocument();
+    expect(card).toHaveAttribute('href', '/calendar?event=12');
+  });
+
+  test('keyboard focus within pauses each rotating region independently', async () => {
+    const { card } = await renderRotatingHome();
+    const firstDot = screen.getByRole('button', { name: 'Show slide 1 of 3: Banner One' });
+
+    act(() => firstDot.focus());
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByRole('heading', { name: 'Banner One' })).toBeInTheDocument();
+    expect(card).toHaveAttribute('href', '/calendar?event=12');
+
+    act(() => {
+      firstDot.blur();
+      card.focus();
+    });
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByRole('heading', { name: 'Banner Two' })).toBeInTheDocument();
+    expect(card).toHaveAttribute('href', '/calendar?event=12');
+  });
+
+  test('a hidden tab stops both rotations until it is visible again', async () => {
+    const { card } = await renderRotatingHome();
+
+    act(() => {
+      setDocumentHidden(true);
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    act(() => jest.advanceTimersByTime(10000));
+    expect(screen.getByRole('heading', { name: 'Banner One' })).toBeInTheDocument();
+    expect(card).toHaveAttribute('href', '/calendar?event=11');
+
+    act(() => {
+      setDocumentHidden(false);
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByRole('heading', { name: 'Banner Two' })).toBeInTheDocument();
+    expect(card).toHaveAttribute('href', '/calendar?event=12');
+  });
+
+  test('prefers-reduced-motion stops both rotations', async () => {
+    setReducedMotion(true);
+    const { card } = await renderRotatingHome();
+
+    act(() => jest.advanceTimersByTime(15000));
+
+    expect(screen.getByRole('heading', { name: 'Banner One' })).toBeInTheDocument();
+    expect(card).toHaveAttribute('href', '/calendar?event=11');
   });
 });
 

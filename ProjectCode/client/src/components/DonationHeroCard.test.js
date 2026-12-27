@@ -102,4 +102,16 @@ describe('DonationHeroCard', () => {
     expect(screen.queryByText('✓ Copied 已复制')).not.toBeInTheDocument();
     consoleSpy.mockRestore();
   });
+
+  test('English variant: English-only copy, acknowledgement, and no legal specifics', () => {
+    const { container } = render(<DonationHeroCard language="en" />);
+    expect(screen.getByText(/Support NewBee/)).toBeInTheDocument();
+    expect(screen.getByText('Scan in your banking app, or send to:')).toBeInTheDocument();
+    expect(screen.getByText(/Donation acknowledgement letters are sent at year-end\. If you would like yours earlier, please contact us at newbeerunningclub@gmail\.com\./)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Copy' })).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /Open in Venmo/ })).toHaveAttribute('href', 'https://venmo.com/u/NewBee-Running');
+    expect(screen.getAllByRole('img')).toHaveLength(2);
+    expect(container.textContent).not.toMatch(/[\u3400-\u9fff]/);
+    expect(container.textContent).not.toMatch(/EIN|501\(c\)\(3\)|nonprofit|tax/i);
+  });
 });
